@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cimi Supermercados</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="overlay" id="overlay"></div>
+
+    <header>
+      <div class="logo">
+        <i class="fas fa-shopping-basket"></i>
+        <span class="logo-text">Cimi Supermercados</span>
+      </div>
+      <nav class="menu" id="menu">
+        <a href="#inicio">Início</a>
+        <a href="#setores">Setores</a>
+        <a href="#quem-somos">Quem Somos</a>
+        <a href="#video">Vídeo</a>
+        <a href="#lojas">Nossas Lojas</a>
+        <a href="#folhetos">Folhetos</a>
+      </nav>
+      <div class="menu-toggle" id="menu-toggle">
+        <i class="fas fa-bars"></i>
+      </div>
+    </header>
+
+    <section class="banner" id="inicio">
+      <img src="img/banner.jpg" alt="Banner Principal" />
+    </section>
+
+    <section class="setores" id="setores">
+      <h2>Nossos Setores</h2>
+      <div class="setores-grid">
+        <div class="setor-card">
+          <img src="img/rotisserie.jpg" alt="Rotisserie" />
+          <h3>Rotisserie</h3>
+          <p>
+            Pratos prontos, saborosos e fresquinhos todos os dias para sua
+            praticidade.
+          </p>
+        </div>
+        <div class="setor-card">
+          <img src="img/padaria.jpg" alt="Padaria" />
+          <h3>Padaria</h3>
+          <p>
+            Pães quentinhos, doces artesanais e produtos recém-saídos do forno.
+          </p>
+        </div>
+        <div class="setor-card">
+          <img src="img/acougue.jpg" alt="Açougue" />
+          <h3>Açougue</h3>
+          <p>
+            Cortes nobres e atendimento personalizado para suas melhores
+            receitas.
+          </p>
+        </div>
+        <div class="setor-card">
+          <img src="img/hortifruti.jpg" alt="Hortifruti" />
+          <h3>Hortifruti</h3>
+          <p>
+            Frutas, legumes e verduras sempre frescos e selecionados com
+            qualidade.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="quem-somos" id="quem-somos">
+      <h2>Quem Somos</h2>
+      <p>
+        No Cimi Supermercados, oferecemos qualidade, preço justo e atendimento
+        com carinho. Atuamos com compromisso e responsabilidade, buscando sempre
+        servir com excelência.
+      </p>
+    </section>
+
+    <section class="video" id="video">
+      <h2>Vídeo Temático do Mês</h2>
+      <div class="video-container">
+        <iframe
+          width="100%"
+          height="300"
+          src="https://www.youtube.com/embed/4vaP3CgzaAI"
+          title="Vídeo do Supermercado"
+          frameborder="0"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+
+    <section class="lojas" id="lojas">
+      <h2>Nossas Lojas</h2>
+      <div class="mapas">
+        <div class="mapa-card">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3691.8905713142435!2d-48.129125924707964!3d-22.282134679699634!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c779afcbaf9067%3A0xc775d727e35d82da!2sCimi%20Supermercados%20-%20Loja%201!5e0!3m2!1spt-BR!2sbr!4v1754674275250!5m2!1spt-BR!2sbr"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <div class="mapa-card">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3692.062771297256!2d-48.14115942382396!3d-22.275611915620484!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c77900215a747d%3A0xacbdda2dc2469e84!2sCimi%20Supermercados%20-%20Loja%202!5e0!3m2!1spt-BR!2sbr!4v1754674333370!5m2!1spt-BR!2sbr"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="folhetos" id="folhetos">
+      <h2>Folhetos de Ofertas</h2>
+      <p>Confira nossos encartes semanais com as melhores promoções:</p>
+      <div class="folhetos-grid">
+        <a href="ofertas/folheto1.pdf" target="_blank" class="botao-pdf">
+          <i class="fas fa-file-pdf"></i> Ver Folheto 1
+        </a>
+        <a href="ofertas/folheto2.pdf" target="_blank" class="botao-pdf">
+          <i class="fas fa-file-pdf"></i> Ver Folheto 2
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="redes">
+        <a href="https://instagram.com" target="_blank"
+          ><i class="fab fa-instagram"></i
+        ></a>
+        <a href="https://wa.me/551436531490" target="_blank"
+          ><i class="fab fa-whatsapp"></i
+        ></a>
+        <a href="https://facebook.com" target="_blank"
+          ><i class="fab fa-facebook"></i
+        ></a>
+      </div>
+      <p>&copy; 2025 Cimi Supermercados. Todos os direitos reservados.</p>
+    </footer>
+
+    <a
+      href="https://wa.me/551436531490"
+      class="whatsapp"
+      target="_blank"
+      aria-label="Fale conosco no WhatsApp"
+    >
+      <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script src="script.js"></script>
+  </body>
+</html>
