@@ -1,156 +1,793 @@
 <!DOCTYPE html>
 <html lang="pt-br">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cimi Supermercados</title>
-    <link rel="stylesheet" href="style.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ofertas do Supermercado</title>
+    <meta
+      name="description"
+      content="Ofertas do supermercado: carrossel diário + PDF com prévia."
     />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      rel="stylesheet"
+    />
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.min.js"></script>
+    <style>
+      :root {
+        --bg: #f7faf7;
+        --bg2: #eef6f0;
+        --surface: rgba(255, 255, 255, 0.88);
+        --text: #1f2d24;
+        --muted: #6b7280;
+        --brand-green: #1fb56a;
+        --brand-red: #e53935;
+        --line: rgba(31, 181, 106, 0.22);
+      }
+      html,
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, system-ui, sans-serif;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background: radial-gradient(
+            60rem 60rem at 80% -10%,
+            rgba(31, 181, 106, 0.18),
+            transparent 60%
+          ),
+          radial-gradient(
+            50rem 50rem at -10% 20%,
+            rgba(229, 57, 53, 0.1),
+            transparent 60%
+          ),
+          linear-gradient(180deg, var(--bg), var(--bg2));
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.22;
+        background-image: radial-gradient(#9ee0b8 0.5px, transparent 0.6px);
+        background-size: 18px 18px;
+        mask-image: linear-gradient(
+          180deg,
+          transparent 0%,
+          #000 20%,
+          #000 80%,
+          transparent 100%
+        );
+        pointer-events: none;
+      }
+
+      .glass {
+        backdrop-filter: blur(10px);
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .soft-shadow {
+        filter: drop-shadow(0 22px 38px rgba(0, 0, 0, 0.12))
+          drop-shadow(0 6px 18px rgba(0, 0, 0, 0.06));
+      }
+      .elevate {
+        transition: transform 0.18s ease, filter 0.25s ease;
+      }
+      .elevate:hover {
+        transform: translateY(-2px);
+        filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.16))
+          drop-shadow(0 8px 22px rgba(0, 0, 0, 0.08));
+      }
+      .ring-focus:focus-visible {
+        outline: 3px solid color-mix(in oklab, var(--brand-green) 70%, white);
+        outline-offset: 3px;
+      }
+
+      /* Header */
+      .brand-wrap {
+        gap: 0.75rem;
+        align-items: center;
+        display: flex;
+      }
+      .brand-title {
+        line-height: 1;
+      }
+
+      /* Carrossel */
+      .hero-h {
+        height: 46vw;
+        max-height: 460px;
+      }
+      @media (max-width: 480px) {
+        .hero-h {
+          height: 56vw;
+          max-height: 380px;
+        }
+      }
+      .ctrl {
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .ctrl:hover {
+        transform: scale(1.06);
+        background: rgba(0, 0, 0, 0.55);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 9999px;
+        background: rgba(0, 0, 0, 0.15);
+      }
+      .dot-active {
+        background: var(--brand-green);
+        box-shadow: 0 0 0 6px rgba(31, 181, 106, 0.18);
+        position: relative;
+      }
+      .dot-active::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 9999px;
+        border: 2px solid rgba(31, 181, 106, 0.4);
+        animation: pulse 1.8s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(0.7);
+          opacity: 0.8;
+        }
+        70% {
+          transform: scale(1.25);
+          opacity: 0;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* Imagens do carrossel */
+      .slide-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center center;
+        display: block;
+      }
+      /* Se a imagem for vertical, no mobile ocupamos todo o cartão (cover) */
+      @media (max-width: 640px) {
+        .cover-on-mobile {
+          object-fit: cover !important;
+        }
+      }
+
+      .thumb-canvas,
+      .thumb-image {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 0.9rem;
+        background: #fff;
+        object-fit: cover;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      .reveal.show {
+        opacity: 1;
+        transform: none;
+        transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .btn-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: linear-gradient(180deg, #34e38a, var(--brand-green));
+        color: #052a17;
+        font-weight: 700;
+        padding: 0.78rem 1.25rem;
+        border-radius: 0.9rem;
+        box-shadow: 0 10px 28px rgba(31, 181, 106, 0.28);
+        transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-main:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 34px rgba(31, 181, 106, 0.34);
+        filter: saturate(1.05);
+      }
+      .btn-main .ripple {
+        position: absolute;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.55);
+        transform: scale(0);
+        animation: ripple 0.6s ease-out forwards;
+        pointer-events: none;
+      }
+      @keyframes ripple {
+        to {
+          transform: scale(10);
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ctrl,
+        .btn-main,
+        .reveal,
+        .dot-active::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div class="overlay" id="overlay"></div>
-
-    <header>
-      <div class="logo">
-        <i class="fas fa-shopping-basket"></i>
-        <span class="logo-text">Cimi Supermercados</span>
+    <!-- HEADER: logo + título -->
+    <header class="max-w-6xl mx-auto px-4 pt-6 pb-4 reveal">
+      <div class="brand-wrap">
+        <img
+          id="siteLogo"
+          alt="Logo do Supermercado"
+          class="h-10 w-auto object-contain"
+        />
+        <h1 class="brand-title text-2xl md:text-3xl font-bold tracking-tight">
+          <span style="color: var(--brand-red)">CIMI</span>
+          <span class="font-semibold" style="color: var(--brand-green)"
+            >SUPERMERCADOS</span
+          >
+        </h1>
       </div>
-      <nav class="menu" id="menu">
-        <a href="#inicio">Início</a>
-        <a href="#setores">Setores</a>
-        <a href="#quem-somos">Quem Somos</a>
-        <a href="#lojas">Nossas Lojas</a>
-        <a href="#folhetos">Folhetos</a>
-      </nav>
-      <div class="menu-toggle" id="menu-toggle">
-        <i class="fas fa-bars"></i>
+      <div class="mt-1 text-xs md:text-sm" style="color: var(--muted)">
+        Ofertas atualizadas diariamente
       </div>
     </header>
 
-    <section class="banner" id="inicio">
-      <img src="banner.jpg" alt="Banner Principal" />
-    </section>
+    <main class="max-w-6xl mx-auto px-4 space-y-12 pb-16">
+      <!-- CARROSSEL -->
+      <section aria-labelledby="id-carrossel" class="space-y-3 reveal">
+        <div class="flex items-end justify-between">
+          <h2 id="id-carrossel" class="text-xl font-semibold">
+            Destaques de hoje
+          </h2>
+          <div
+            id="weekdayLabel"
+            class="text-xs"
+            style="color: var(--muted)"
+          ></div>
+        </div>
 
-    <section class="setores" id="setores">
-      <h2>Nossos Setores</h2>
-      <div class="setores-grid">
-        <div class="setor-card">
-          <img src="rotisserie.jpg" alt="Rotisserie" />
-          <h3>Rotisserie</h3>
-          <p>
-            Pratos prontos, saborosos e fresquinhos todos os dias para sua
-            praticidade.
-          </p>
+        <div
+          class="relative rounded-3xl overflow-hidden glass soft-shadow elevate"
+        >
+          <div id="carousel" class="relative">
+            <div
+              id="track"
+              class="flex transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] will-change-transform"
+            ></div>
+          </div>
+          <button
+            id="prevBtn"
+            class="ctrl absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-2 ring-focus"
+            aria-label="Anterior"
+          >
+            ⟨
+          </button>
+          <button
+            id="nextBtn"
+            class="ctrl absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-2 ring-focus"
+            aria-label="Próximo"
+          >
+            ⟩
+          </button>
+          <div
+            id="dots"
+            class="absolute bottom-3 left-0 right-0 flex justify-center gap-2"
+          ></div>
         </div>
-        <div class="setor-card">
-          <img src="padaria.jpg" alt="Padaria" />
-          <h3>Padaria</h3>
-          <p>
-            Pães quentinhos, doces artesanais e produtos recém-saídos do forno.
-          </p>
+      </section>
+
+      <!-- PDF ÚNICO -->
+      <section aria-labelledby="id-pdfs" class="space-y-4 reveal">
+        <div class="flex items-center justify-center">
+          <h2 id="id-pdfs" class="text-xl font-semibold text-center">
+            PDF de Ofertas
+          </h2>
         </div>
-        <div class="setor-card">
-          <img src="acougue.jpg" alt="Açougue" />
-          <h3>Açougue</h3>
-          <p>
-            Cortes nobres e atendimento personalizado para suas melhores
-            receitas.
-          </p>
+        <div
+          id="pdfList"
+          class="grid grid-cols-1 place-items-center gap-6"
+        ></div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="mt-8">
+      <div class="max-w-6xl mx-auto px-4">
+        <div
+          class="glass rounded-3xl px-6 py-8 grid gap-6 md:grid-cols-3 reveal soft-shadow elevate"
+        >
+          <div
+            class="flex flex-col gap-2 md:items-start items-center text-center md:text-left"
+          >
+            <h3 class="font-semibold" style="color: var(--brand-green)">
+              Contato
+            </h3>
+            <p class="text-sm">Telefone: (14) 3653-1490</p>
+            <div class="flex flex-col gap-1">
+              <h4 class="font-semibold" style="color: var(--brand-green)">
+                Atendimento
+              </h4>
+              <p class="text-sm">
+                Segunda à Sábado, das 8h às 21h<br />Domingos, das 8h às 19h30
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-3 items-center text-center">
+            <h3 class="font-semibold" style="color: var(--brand-green)">
+              Siga-nos
+            </h3>
+            <div class="flex gap-6">
+              <a
+                id="footerWA"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                aria-label="WhatsApp"
+                class="ring-focus hover:scale-110 transition"
+                ><i class="fab fa-whatsapp fa-2x" style="color: #25d366"></i
+              ></a>
+              <a
+                id="footerIG"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                aria-label="Instagram"
+                class="ring-focus hover:scale-110 transition"
+                ><i class="fab fa-instagram fa-2x" style="color: #e1306c"></i
+              ></a>
+              <a
+                id="footerFB"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                aria-label="Facebook"
+                class="ring-focus hover:scale-110 transition"
+                ><i class="fab fa-facebook fa-2x" style="color: #1877f2"></i
+              ></a>
+            </div>
+          </div>
+          <div class="flex flex-col items-center md:items-end gap-2">
+            <img
+              src="imagens/logo.png"
+              alt="Logo"
+              class="h-12 w-auto object-contain"
+              onerror="this.style.display='none'"
+            />
+          </div>
         </div>
-        <div class="setor-card">
-          <img src="hortifruti.jpg" alt="Hortifruti" />
-          <h3>Hortifruti</h3>
-          <p>
-            Frutas, legumes e verduras sempre frescos e selecionados com
-            qualidade.
-          </p>
+        <div class="text-sm text-center mt-4" style="color: var(--muted)">
+          © <span id="year"></span> CIMI Supermercados. Todos os direitos
+          reservados.
         </div>
       </div>
-    </section>
-
-    <section class="quem-somos" id="quem-somos">
-      <h2>Quem Somos</h2>
-      <p>
-        No Cimi Supermercados, oferecemos qualidade, preço justo e atendimento
-        com carinho. Atuamos com compromisso e responsabilidade, buscando sempre
-        servir com excelência.
-      </p>
-    </section>
-
-    <section class="video" id="video">
-      <h2>Vídeo Temático do Mês</h2>
-      <div class="video-container">
-        <iframe
-          width="100%"
-          height="300"
-          src="https://www.youtube.com/embed/4vaP3CgzaAI"
-          title="Vídeo do Supermercado"
-          frameborder="0"
-          allowfullscreen
-        ></iframe>
-      </div>
-    </section>
-
-    <section class="lojas" id="lojas">
-      <h2>Nossas Lojas</h2>
-      <div class="mapas">
-        <div class="mapa-card">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3691.8905713142435!2d-48.129125924707964!3d-22.282134679699634!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c779afcbaf9067%3A0xc775d727e35d82da!2sCimi%20Supermercados%20-%20Loja%201!5e0!3m2!1spt-BR!2sbr!4v1754674275250!5m2!1spt-BR!2sbr"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
-        </div>
-        <div class="mapa-card">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3692.062771297256!2d-48.14115942382396!3d-22.275611915620484!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94c77900215a747d%3A0xacbdda2dc2469e84!2sCimi%20Supermercados%20-%20Loja%202!5e0!3m2!1spt-BR!2sbr!4v1754674333370!5m2!1spt-BR!2sbr"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
-        </div>
-      </div>
-    </section>
-
-    <section class="folhetos" id="folhetos">
-      <h2>Folhetos de Ofertas</h2>
-      <p>Confira nossos encartes semanais com as melhores promoções:</p>
-      <div class="folhetos-grid">
-        <a href="ofertas/folheto1.pdf" target="_blank" class="botao-pdf">
-          <i class="fas fa-file-pdf"></i> Ver Folheto 1
-        </a>
-        <a href="ofertas/folheto2.pdf" target="_blank" class="botao-pdf">
-          <i class="fas fa-file-pdf"></i> Ver Folheto 2
-        </a>
-      </div>
-    </section>
-
-    <footer>
-      <div class="redes">
-        <a href="https://instagram.com" target="_blank"
-          ><i class="fab fa-instagram"></i
-        ></a>
-        <a href="https://wa.me/551436531490" target="_blank"
-          ><i class="fab fa-whatsapp"></i
-        ></a>
-        <a href="https://facebook.com" target="_blank"
-          ><i class="fab fa-facebook"></i
-        ></a>
-      </div>
-      <p>&copy; 2025 Cimi Supermercados. Todos os direitos reservados.</p>
     </footer>
 
-    <a
-      href="https://wa.me/551436531490"
-      class="whatsapp"
-      target="_blank"
-      aria-label="Fale conosco no WhatsApp"
-    >
-      <i class="fab fa-whatsapp"></i>
-    </a>
+    <script>
+      /* ================== CONFIG ================== */
+      const CONFIG = {
+        // se quiser apontar explicitamente, mude aqui:
+        logoUrl: "", // ex: "imagens/logo.png"
+        imagensPorDia: {
+          segunda: "imagens/segunda/",
+          terca: "imagens/terca/",
+          quarta: "imagens/quarta/",
+          quinta: "imagens/quinta/",
+          sexta: "imagens/sexta/",
+          sabado: "imagens/sabado/",
+          domingo: "imagens/domingo/",
+        },
+        social: {
+          whatsapp: "https://wa.me/551436531490",
+          instagram: "https://instagram.com/seu_perfil",
+          facebook: "https://facebook.com/seu_perfil",
+        },
+        maxImagensTentativa: 40,
+        autoplayMs: 4500,
+        pdfsDir: "pdfs/",
+        maxPdfsTentativa: 30,
+        pdfCommonNames: [
+          "ofertas-do-dia",
+          "ofertas do dia",
+          "ofertas",
+          "acougue",
+          "açougue",
+          "hortifruti",
+          "padaria",
+          "bebidas",
+        ],
+      };
 
-    <script src="script.js"></script>
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.worker.min.js";
+      }
+
+      /* UTILS */
+      const dias = [
+        "domingo",
+        "segunda",
+        "terca",
+        "quarta",
+        "quinta",
+        "sexta",
+        "sabado",
+      ];
+      const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      const fileExists = (url) =>
+        fetch(url, { method: "GET", cache: "no-cache" }).then((r) => {
+          if (!r.ok) throw new Error("404");
+          return true;
+        });
+      const getQueryParam = (name) =>
+        new URL(window.location.href).searchParams.get(name);
+      const fileNameFromUrl = (u) =>
+        decodeURIComponent(u.split("/").pop() || "").replace(/\.pdf$/i, "");
+
+      /* Logo: tenta múltiplos caminhos */
+      async function setLogo() {
+        const img = document.getElementById("siteLogo");
+        if (!img) return;
+        const candidates = [];
+        if (CONFIG.logoUrl) candidates.push(CONFIG.logoUrl);
+        candidates.push("imagens/logo.png", "/imagens/logo.png", "logo.png");
+        for (const src of candidates) {
+          try {
+            await fileExists(src);
+            img.src = src;
+            return;
+          } catch {}
+        }
+        img.style.display = "none";
+      }
+
+      /* Footer social + ano */
+      (function applyFooter() {
+        const s = CONFIG.social,
+          byId = (id) => document.getElementById(id);
+        if (byId("footerWA")) byId("footerWA").href = s.whatsapp;
+        if (byId("footerIG")) byId("footerIG").href = s.instagram;
+        if (byId("footerFB")) byId("footerFB").href = s.facebook;
+        const y = document.getElementById("year");
+        if (y) y.textContent = new Date().getFullYear();
+      })();
+
+      /* Reveal */
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) e.target.classList.add("show");
+          }
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+      /* Carregar imagens do dia */
+      async function loadImagesForToday() {
+        const override = (getQueryParam("dia") || "").toLowerCase();
+        const hoje = new Date();
+        const dayKey =
+          override && dias.includes(override) ? override : dias[hoje.getDay()];
+        const label = document.getElementById("weekdayLabel");
+        if (label)
+          label.textContent = `Hoje é ${capitalize(dayKey)}${
+            override ? " (forçado)" : ""
+          }`;
+        const base = CONFIG.imagensPorDia[dayKey];
+        if (!base) return [];
+        const urls = [],
+          exts = ["jpg", "jpeg", "png", "webp"];
+        for (let i = 1; i <= CONFIG.maxImagensTentativa; i++) {
+          for (const ext of exts) {
+            const c = `${base}${i}.${ext}`;
+            try {
+              await fileExists(c);
+              urls.push(c);
+              break;
+            } catch {}
+          }
+        }
+        for (const l of ["h", "v"]) {
+          for (let i = 1; i <= CONFIG.maxImagensTentativa; i++) {
+            for (const ext of exts) {
+              const c = `${base}${l}${i}.${ext}`;
+              try {
+                await fileExists(c);
+                urls.push(c);
+                break;
+              } catch {}
+            }
+          }
+        }
+        return urls;
+      }
+
+      /* PDFs (apenas 1, prioriza “ofertas”) */
+      async function loadPdfs() {
+        const dir = CONFIG.pdfsDir || "pdfs/";
+        const found = [];
+        try {
+          const m = await fetch(dir.replace(/\/$/, "") + "/manifest.json", {
+            cache: "no-cache",
+          });
+          if (m.ok) {
+            const list = await m.json();
+            if (Array.isArray(list)) {
+              list.forEach((name, idx) => {
+                const safe = encodeURIComponent(name).replace(/%2F/g, "/");
+                found.push({
+                  titulo: name.replace(/\.pdf$/i, "") || `PDF ${idx + 1}`,
+                  url: dir + safe,
+                });
+              });
+            }
+          }
+        } catch {}
+        for (let i = 1; i <= CONFIG.maxPdfsTentativa; i++) {
+          const c = `${dir}${i}.pdf`;
+          try {
+            await fileExists(c);
+            found.push({ titulo: `Oferta ${i}`, url: c });
+          } catch {}
+        }
+        for (const base of CONFIG.pdfCommonNames || []) {
+          for (const make of [
+            (b) => encodeURIComponent(b) + ".pdf",
+            (b) => b + ".pdf",
+          ]) {
+            const c = dir + make(base);
+            try {
+              await fileExists(c);
+              found.push({ titulo: base, url: c });
+            } catch {}
+          }
+        }
+        const unique = [],
+          seen = new Set();
+        for (const p of found) {
+          if (!seen.has(p.url)) {
+            unique.push(p);
+            seen.add(p.url);
+          }
+        }
+        unique.sort((a, b) => {
+          const pa = /ofertas/i.test(a.url) ? 0 : 1,
+            pb = /ofertas/i.test(b.url) ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return a.url.localeCompare(b.url);
+        });
+        return unique;
+      }
+
+      /* Ripple */
+      function makeRipple(e) {
+        const b = e.currentTarget,
+          r = document.createElement("span");
+        const rect = b.getBoundingClientRect(),
+          size = Math.max(rect.width, rect.height);
+        r.className = "ripple";
+        r.style.width = r.style.height = size + "px";
+        r.style.left = e.clientX - rect.left - size / 2 + "px";
+        r.style.top = e.clientY - rect.top - size / 2 + "px";
+        b.appendChild(r);
+        setTimeout(() => r.remove(), 600);
+      }
+
+      /* Fallback para PDF (usa imagem real se existir; senão ícone) */
+      async function tryImageWithSameName(pdfUrl) {
+        const base = pdfUrl.replace(/\.pdf$/i, "");
+        const exts = ["jpg", "jpeg", "png", "webp"];
+        for (const ext of exts) {
+          const candidate = `${base}.${ext}`;
+          try {
+            await fileExists(candidate);
+            return candidate;
+          } catch {}
+        }
+        return null;
+      }
+      async function getBestThumbForPdf(pdfUrl) {
+        const same = await tryImageWithSameName(pdfUrl);
+        if (same) return same;
+        const firstSlideImg = document.querySelector("#track img");
+        if (firstSlideImg && firstSlideImg.src) return firstSlideImg.src;
+        return null;
+      }
+      async function renderPdfFallback(containerEl, url) {
+        const thumbUrl = await getBestThumbForPdf(url);
+        if (thumbUrl) {
+          containerEl.innerHTML = `
+            <div class="rounded-3xl overflow-hidden glass soft-shadow w-full max-w-3xl elevate">
+              <div class="p-3"><img class="thumb-image" src="${thumbUrl}" alt="Prévia"></div>
+              <div class="w-full flex items-center justify-center pb-4">
+                <a href="${url}" target="_blank" rel="noopener" class="btn-main ring-focus" onclick="makeRipple(event)">
+                  <i class="fa-solid fa-up-right-from-square"></i> Abrir PDF
+                </a>
+              </div>
+            </div>`;
+          return;
+        }
+        containerEl.innerHTML = `
+          <div class="rounded-3xl overflow-hidden glass soft-shadow w-full max-w-3xl elevate">
+            <div class="w-full flex flex-col items-center justify-center gap-3 py-10">
+              <i class="fa-regular fa-file-pdf fa-2x" style="color:var(--brand-red)"></i>
+              <a href="${url}" target="_blank" rel="noopener" class="btn-main ring-focus" onclick="makeRipple(event)">
+                <i class="fa-solid fa-up-right-from-square"></i> Abrir PDF
+              </a>
+            </div>
+          </div>`;
+      }
+
+      async function renderPdfs() {
+        const list = document.getElementById("pdfList");
+        list.innerHTML = "";
+        const pdfs = await loadPdfs();
+        if (pdfs.length === 0) {
+          list.innerHTML = `<div class="text-sm text-center" style="color:var(--muted)">Nenhum PDF encontrado em ${CONFIG.pdfsDir}</div>`;
+          return;
+        }
+        const p = pdfs[0];
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex flex-col items-center w-full";
+        list.appendChild(wrapper);
+
+        const card = document.createElement("div");
+        card.className =
+          "rounded-3xl overflow-hidden glass soft-shadow w-full max-w-3xl elevate";
+        const thumb = document.createElement("div");
+        thumb.className = "p-3";
+        const canvas = document.createElement("canvas");
+        canvas.className = "thumb-canvas w-full";
+        thumb.appendChild(canvas);
+
+        const actions = document.createElement("div");
+        actions.className = "w-full flex items-center justify-center pb-4";
+        actions.innerHTML = `<a href="${p.url}" target="_blank" rel="noopener" class="btn-main ring-focus" onclick="makeRipple(event)"><i class="fa-solid fa-up-right-from-square"></i> Abrir PDF</a>`;
+
+        card.appendChild(thumb);
+        card.appendChild(actions);
+        wrapper.appendChild(card);
+
+        try {
+          if (window.pdfjsLib) {
+            const pdf = await pdfjsLib.getDocument(p.url).promise;
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 1 });
+            const targetWidth = Math.min(
+              980,
+              Math.max(560, Math.floor(window.innerWidth * 0.78))
+            );
+            const scale = targetWidth / viewport.width;
+            const vp = page.getViewport({ scale });
+            canvas.width = vp.width;
+            canvas.height = vp.height;
+            await page.render({
+              canvasContext: canvas.getContext("2d"),
+              viewport: vp,
+            }).promise;
+          } else {
+            await renderPdfFallback(wrapper, p.url);
+          }
+        } catch (e) {
+          console.error("Erro renderizando PDF:", p.url, e);
+          await renderPdfFallback(wrapper, p.url);
+        }
+      }
+
+      /* CARROSSEL */
+      const state = { idx: 0, count: 0, timer: null };
+      function buildCarousel(urls) {
+        const safe = Array.isArray(urls) ? urls : [];
+        state.count = safe.length;
+        state.idx = 0;
+        const track = document.getElementById("track");
+        const dots = document.getElementById("dots");
+        track.innerHTML = "";
+        dots.innerHTML = "";
+        if (safe.length === 0) {
+          track.innerHTML = `<div class="w-full hero-h flex items-center justify-center glass text-sm" style="color:var(--muted)">Sem imagens hoje.</div>`;
+          document.getElementById("prevBtn").classList.add("hidden");
+          document.getElementById("nextBtn").classList.add("hidden");
+          return;
+        }
+        document.getElementById("prevBtn").classList.remove("hidden");
+        document.getElementById("nextBtn").classList.remove("hidden");
+
+        safe.forEach((url, i) => {
+          const slide = document.createElement("div");
+          slide.className =
+            "min-w-full hero-h flex-shrink-0 grid place-items-center";
+          // imagem base
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = `Oferta ${i + 1}`;
+          img.className = "slide-img";
+          img.onload = () => {
+            // se for vertical, no mobile usamos cover para preencher toda a largura
+            if (img.naturalHeight > img.naturalWidth) {
+              img.classList.add("cover-on-mobile");
+            }
+          };
+          slide.appendChild(img);
+          track.appendChild(slide);
+
+          const dot = document.createElement("button");
+          dot.className = "dot";
+          dot.addEventListener("click", () => goTo(i));
+          dots.appendChild(dot);
+        });
+        goTo(0);
+        if (CONFIG.autoplayMs > 0) {
+          state.timer = setInterval(
+            () => goTo((state.idx + 1) % state.count),
+            CONFIG.autoplayMs
+          );
+        }
+      }
+      function goTo(i) {
+        state.idx = i;
+        const track = document.getElementById("track");
+        track.style.transform = `translateX(-${i * 100}%)`;
+        const ds = [...document.getElementById("dots").children];
+        ds.forEach(
+          (d, idx) => (d.className = "dot" + (idx === i ? " dot-active" : ""))
+        );
+      }
+
+      /* BOOT */
+      document.addEventListener("DOMContentLoaded", async () => {
+        await setLogo();
+        const urls = await loadImagesForToday();
+        buildCarousel(urls);
+        await renderPdfs();
+
+        console.assert(Array.isArray(urls), "Imagens deve retornar array");
+        const pdfs = await loadPdfs();
+        console.assert(Array.isArray(pdfs), "loadPdfs() deve retornar array");
+        console.log(
+          "[OK] imagens:",
+          urls.length,
+          "| pdfs encontrados:",
+          pdfs.length,
+          "(exibindo 1)"
+        );
+      });
+
+      document
+        .getElementById("prevBtn")
+        .addEventListener("click", () =>
+          goTo((state.idx - 1 + state.count) % state.count)
+        );
+      document
+        .getElementById("nextBtn")
+        .addEventListener("click", () => goTo((state.idx + 1) % state.count));
+    </script>
   </body>
 </html>
